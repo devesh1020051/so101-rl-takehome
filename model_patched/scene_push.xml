@@ -1,0 +1,22 @@
+<mujoco model="so101_push_scene">
+  <include file="so101.xml"/>
+
+  <worldbody>
+    <!-- Table: top surface at z = 0 -->
+    <geom name="table" type="box" size="0.35 0.40 0.02" pos="0.25 0 -0.02"
+          rgba="0.72 0.60 0.45 1" friction="0.6 0.005 0.0001"/>
+
+    <!-- Block: 6 x 4 x 3 cm, 50 g, free to move and rotate -->
+    <body name="block" pos="0.25 0 0.015">
+      <freejoint name="block_joint"/>
+      <geom name="block_geom" type="box" size="0.03 0.02 0.015" mass="0.05"
+            rgba="0.9 0.2 0.2 1" friction="0.6 0.005 0.0001"/>
+    </body>
+
+    <!-- Target pose marker: flat green outline of the block, visual only -->
+    <body name="target_pose" mocap="true" pos="0.30 0.08 0.001" euler="0 0 0.6">
+      <geom name="target_vis" type="box" size="0.03 0.02 0.0005" rgba="0.1 0.9 0.2 0.6"
+            contype="0" conaffinity="0"/>
+    </body>
+  </worldbody>
+</mujoco>
