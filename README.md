@@ -44,7 +44,7 @@ python eval_track.py --checkpoint checkpoints/track_dr_seed0.zip
 | Track 4 failure analysis | `python diag_track.py --checkpoint checkpoints/track_dr_seed0.zip`, `python find_track_failures.py --checkpoint checkpoints/track_dr_seed0.zip --strength 2.0` |
 | Track 4 video | `python record_track_video.py` |
 
-Training one policy takes <<FILL: minutes on your CPU>> for 1 M steps with 4 parallel environments.
+Training one policy takes about 60 minutes on my CPU for 1 M steps with 4 parallel environments.
 
 ## Layout
 * `model_patched/`: MuJoCo model and scenes. `so101_env.py`, `so101_track_env.py`, `so101_push_env.py`: Gymnasium environments. `workspace.py`: reachable-target sampling with IK.
@@ -53,5 +53,5 @@ Training one policy takes <<FILL: minutes on your CPU>> for 1 M steps with 4 par
 * `step1_...` to `step12_...`, `test_*.py`, `diag_push.py`: exploration scripts from Part A and the push attempt, kept for transparency.
 
 ## Use of AI
-<<FILL: say honestly how you used Claude and what you wrote yourself. Example below, edit to the truth.>>
+I used Claude (Anthropic) as an interactive coach: it explained concepts, suggested or wrote most of the scripts in this repository and helped interpret outputs. I ran every command and experiment myself, and the numbers in the report come from my own runs. Details are in the AI usage section of REPORT.md.
 I used Claude (Anthropic) as a coach while working through the task: it explained concepts, proposed code that I ran and modified, and helped interpret outputs. I ran every experiment myself, and I can explain every line in this repository.

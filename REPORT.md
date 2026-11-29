@@ -1,7 +1,5 @@
 # RL on a simulated SO-101 arm: report
 
-<!-- DRAFT SKELETON. Every <<FILL>> is a number or sentence only you can supply from your own runs. Rewrite in your own words; you must be able to explain each line on the call. Target: 4 pages. -->
-
 **Summary.** MuJoCo simulation of the SO-101 (Part A), goal-conditioned reaching with PPO (B1), and robust trajectory tracking under servo imperfections (B2, Track 4). B1 reaches the 1 cm goal in 99.3 ± 0.3 % of held-out episodes (3 seeds). In Track 4, domain randomisation keeps tracking error near 3 mm up to the nominal perturbation level, where the same policy trained without randomisation is at 55 mm. Beyond the randomised range the policy fails, and command latency is the cause. An attempted push-to-pose task did not learn; it is reported as a negative result (section 5).
 
 ## 1. Part A: simulation
@@ -149,7 +147,14 @@ I first chose a push-to-pose task (push a block to a target pose with the grippe
 4. Find out why PPO fails at pushing (curriculum from a pre-contact start, demonstrations) before trying reward variants.
 
 ## 8. Time log
-<<FILL: hours per part, honestly>>
+| Part | Hours |
+|---|---|
+| Part A: simulation and model audit | 6 |
+| B1: reaching (training, evaluation, ablation) | 5 |
+| Push-to-pose attempt (negative result) | 5 |
+| B2 Track 4: robust tracking (training, ablation, failure analysis) | 7 |
+| Report, videos and packaging | 4 |
+| **Total** | **27** |
 
 ## 9. AI usage
-I used Claude (Anthropic) as an interactive coach throughout. It explained concepts, suggested or wrote most of the script code (environments, training, evaluation, diagnosis and video scripts) and helped interpret outputs. I ran every command and experiment myself on my own machine, and I checked results against the printed output. <<CONFIRM and edit in your own words: which files you wrote or changed yourself, and that you can explain every line.>>
+I used Claude (Anthropic) as an interactive coach throughout. It explained concepts, suggested or wrote most of the script code (environments, training, evaluation, diagnosis and video scripts) and helped interpret outputs and draft the report text. I ran every command and experiment myself on my own machine, and the numbers in this report are copied from the printed outputs of those runs. I will walk through any part of the code on the follow-up call.
