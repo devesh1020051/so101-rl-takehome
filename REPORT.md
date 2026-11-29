@@ -37,7 +37,9 @@
 | Time to first reach (s) | 0.57 ± 0.03 (5–9 of 500 episodes per seed never reached) |
 | Smoothness mean abs(Δa) | 0.017 ± 0.006 (seed 2 is less smooth: 0.024 vs 0.014) |
 
-Learning curves: `learning_curves.png` <<insert>>.
+![B1 learning curves](learning_curves.png)
+
+Training curves use the stochastic policy and are smoothed, so they differ from the deterministic evaluation above.
 
 **Ablation (smoothness coefficient c).** Re-evaluated on a fresh seed (99999, 500 targets), one training seed per value:
 
@@ -50,7 +52,16 @@ Learning curves: `learning_curves.png` <<insert>>.
 
 The effect is non-monotonic: a small c leaves the policy jittery (0.688), c = 0.3 improves everything, and larger c breaks learning (the policy fails to reach the target in 129 episodes at c = 0.5 and 160 at c = 1.0). *Hypothesis, untested:* the penalty outweighs the distance reward so the policy stops moving. Caveat: one seed per value. c = 0.3 was first picked by looking at evaluation results; the fresh-seed numbers agree with the earlier ones within about 2 points.
 
-**Failures.** <<FILL from find_failures.py: episode 168 drifted 444 mm; failures at 29/74/79/381 are near the workspace edge. Say what you observed in the video; mark any cause as a hypothesis.>>
+**Failures.** 4 to 9 of 500 episodes fail per seed. For seed 1 (episodes 29, 74, 79, 168, 381; episodes 74 and 79 share the same target, so there are four distinct targets) `diag_b1.py` prints distance, tip speed, action size, joint limits and contacts per second:
+
+| Episode | Target (x, y, z) | What happens | End distance |
+|---|---|---|---|
+| 29 | (0.107, −0.177, 0.039) | Approaches slowly but never settles; still moving at 264 mm/s with large actions; wrist roll at its limit | 20.9 mm |
+| 74, 79 | (0.090, −0.223, 0.226) | Moves fast the whole time (640–740 mm/s) with large actions but does not converge; wrist flex and roll at their limits | 54 and 61 mm |
+| 168 | (0.383, −0.238, 0.244) | Within 157 mm after 1 s, then moves away; ends with all five joints at their limits and stops | 444 mm |
+| 381 | (0.396, −0.238, 0.040) | Stuck in contact (2 contacts throughout) at 0.7 mm/s, still pushing with large actions | 135 mm |
+
+Observed in the viewer: in episodes 29, 74 and 79 the arm keeps moving around the target without settling. *Hypotheses, untested:* rolling the wrist moves the tip because the tip is 12 mm off the roll axis, which would produce this wiggle; episode 168 may be a state the policy never saw in training; episode 381 is a low target (4 cm above the table) in a far corner. All five failing targets have y below −0.17, one side of the workspace and mostly near its edge. I did not find out why.
 
 ## 3. B2: Track 4, robust tracking
 **Task.** The tip follows a moving target (circle or figure-8, in the xy, xz or yz plane, period 2–4 s, 8 s episodes). Observation adds target velocity and the target 0.1 s and 0.2 s ahead. Metrics ignore the first 2 s while the arm reaches the path.
@@ -96,7 +107,11 @@ The effect is non-monotonic: a small c leaves the policy jittery (0.688), c = 0.
 
 (Sample std over 3 seeds; the classical tracker has no seeds.) The classical tracker is smoother than either learned policy at every strength, and beyond s = 1 it also spends more time within 1 cm than DR (82 vs 64 % at s = 1.5).
 
-Figures: `track_robustness.png`, `track_learning_curves.png` <<insert>>. Training curves are not directly comparable: DR trains on random strengths, no-DR at s = 0, and training episodes use the stochastic policy.
+![Track 4 robustness](track_robustness.png)
+
+![Track 4 learning curves](track_learning_curves.png)
+
+ Training curves are not directly comparable: DR trains on random strengths, no-DR at s = 0, and training episodes use the stochastic policy.
 
 **Ablation: domain randomisation.** Removing it costs about 52 mm at s = 1 with the seed spread small compared with the gap. Inside its randomised range the DR policy also beats the classical tracker (3.0 vs 6.3 mm at s = 1). Outside the range it loses (60 vs 15 mm at s = 2).
 
@@ -116,10 +131,10 @@ Perturbations switched on one at a time (`diag_track.py`, 50 episodes per cell, 
 2. **No DR at mild perturbation (s = 0.5).** 143 of 200 episodes exceed 10 mm. Latency alone accounts for nearly all of it (47 mm at s = 1); backlash and gain add about 1 mm. The three worst episodes were all vertical (xz) circles; I did not isolate why.
 3. **DR inside its range (s = 1).** No episode exceeds 10 mm (worst 5.9 mm). Error rises with target speed (3.1 mm for the faster half vs 2.3 mm for the slower half, correlation 0.63): residual tracking lag.
 
-Videos: `track_video.mp4` (32 s; DR success, no-DR failure, DR failure at s = 2, DR at s = 1.5). `b1_video.mp4` <<FILL: describe the failure shown>>.
+Videos (all in the repo): `b1_video.mp4` (30 s, six episodes including the failures of episodes 74 and 168); `track_video.mp4` (32 s; DR success, no-DR failure, DR failure at s = 2, DR at s = 1.5); `push_video.mp4` (32 s; see section 5).
 
 ## 5. Negative result: push-to-pose
-I first chose a push-to-pose task (push a block to a target pose with the gripper closed). A scripted pusher solves 40 % of cases on position alone, so the task is feasible. PPO did not learn it with four reward designs (distance, progress, potential-based, funnel shaping): trained policies ended at 130–131 mm mean error against 118–121 mm for a do-nothing policy, and penetration events (tip passing through the block) occurred in 54–57 of 200 episodes in the first two versions. I did not diagnose the cause further. I switched to Track 4 rather than keep tuning. Pick-and-lift was ruled out earlier because the upstream gripper geometry did not hold a cube in my tests.
+I first chose a push-to-pose task (push a block to a target pose with the gripper closed). A scripted pusher solves 40 % of cases on position alone, so the task is feasible. PPO did not learn it with four reward designs (distance, progress, potential-based, funnel shaping): trained policies ended at 130–131 mm mean error against 118–121 mm for a do-nothing policy, and penetration events (tip passing through the block) occurred in 54–57 of 200 episodes in the first two versions. In `push_video.mp4`, seed 12371 ends at 152.5 mm with the policy against 105.6 mm for doing nothing, and seed 12360 at 45.0 mm against 93.7 mm (yaw 50.7 against 45.4 deg); in neither does it reach the target pose. Of the first 12 episodes (out of 60 scanned) where the policy moved the block, 9 ended worse than doing nothing and 3 better. I did not diagnose the cause further. I switched to Track 4 rather than keep tuning. Pick-and-lift was ruled out earlier because the upstream gripper geometry did not hold a cube in my tests.
 
 ## 6. Sim-to-real notes
 - *First to break on the real arm:* command latency. It is the dominant failure here and real bus latency is unmeasured; the DR policy is only safe up to ~4 steps (80 ms) of delay.
@@ -137,4 +152,4 @@ I first chose a push-to-pose task (push a block to a target pose with the grippe
 <<FILL: hours per part, honestly>>
 
 ## 9. AI usage
-I used Claude as a coach: it explained concepts, reviewed my outputs and wrote scaffolding code that I ran, modified and checked. <<FILL: list which files you wrote yourself vs. adapted, and confirm you can explain each.>>
+I used Claude (Anthropic) as an interactive coach throughout. It explained concepts, suggested or wrote most of the script code (environments, training, evaluation, diagnosis and video scripts) and helped interpret outputs. I ran every command and experiment myself on my own machine, and I checked results against the printed output. <<CONFIRM and edit in your own words: which files you wrote or changed yourself, and that you can explain every line.>>

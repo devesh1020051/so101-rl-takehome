@@ -7,6 +7,12 @@ Take-home for MUKS Robotics. Report: [REPORT.md](REPORT.md). Time log and AI usa
 * **B2**: Track 4, robust tracking of a moving target under latency, backlash and gain mismatch.
 * Also in the repo, reported as a negative result: a push-to-pose attempt (`so101_push_env.py`, `train_push.py`, `eval_push.py`).
 
+## Videos
+* `b1_video.mp4`: B1 reaching, successes and the failures analysed in the report.
+* `track_video.mp4`: Track 4, domain randomisation vs no randomisation, including two failures.
+* `push_video.mp4`: the push-to-pose attempt (negative result), trained policy vs do-nothing baseline.
+* `python view_policy.py --task b1|track|push` watches a policy live in the MuJoCo viewer.
+
 ## Setup (Windows PowerShell; tested with Python 3.12)
 ```
 python -m venv .venv
