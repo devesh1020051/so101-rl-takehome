@@ -1,6 +1,6 @@
-# RL on a simulated SO-101 arm (MuJoCo)
+﻿# RL on a simulated SO-101 arm (MuJoCo)
 
-Take-home for MUKS Robotics. Report: [REPORT.md](REPORT.md). Time log and AI usage are at the end of the report.
+RL project on a simulated SO-101 arm. Report: [REPORT.md](REPORT.md). Time log and AI usage are at the end of the report.
 
 * **Part A**: SO-101 simulation (MuJoCo 4.0.1, 500 Hz physics / 50 Hz policy, patched servo model).
 * **B1**: goal-conditioned reaching with PPO.
